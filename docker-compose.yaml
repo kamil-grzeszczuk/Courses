@@ -1,0 +1,47 @@
+version: "3.9"
+
+services:
+  frontend:
+    build: ./frontend
+    container_name: react-app
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    networks:
+      - app-net
+
+  backend:
+    build: ./backend
+    container_name: spring-app
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/appdb
+      SPRING_DATASOURCE_USERNAME: appuser
+      SPRING_DATASOURCE_PASSWORD: secret
+      SERVER_PORT: 9090
+    ports:
+      - "9090:9090"
+    depends_on:
+      - db
+    networks:
+      - app-net
+
+  db:
+    image: postgres:16
+    container_name: postgres-db
+    environment:
+      POSTGRES_DB: appdb
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5432:5432"
+    # volumes:
+    #   - pgdata:/var/lib/postgresql/data
+    networks:
+      - app-net
+
+networks:
+  app-net:
+
+# volumes:
+#   pgdata:

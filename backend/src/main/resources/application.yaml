@@ -1,0 +1,8 @@
+spring:
+    application:
+        name: courses
+    jpa:
+        hibernate:
+            ddl-auto: create-only
+server:
+    port: 9090

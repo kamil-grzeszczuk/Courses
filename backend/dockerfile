@@ -1,0 +1,24 @@
+# Build stage — JDK 25 + gradlew
+FROM eclipse-temurin:25-jdk AS build
+WORKDIR /app
+
+# Copy Gradle wrapper
+COPY gradlew .
+COPY gradle ./gradle
+
+# Copy project files
+COPY build.gradle settings.gradle ./
+COPY src ./src
+
+# Make wrapper executable
+RUN chmod +x gradlew
+
+# Build application
+RUN ./gradlew clean build -x test
+
+# Runtime stage — JDK 25
+FROM eclipse-temurin:25-jdk
+WORKDIR /app
+COPY --from=build /app/build/libs/*.jar app.jar
+EXPOSE 9090
+ENTRYPOINT ["java", "-jar", "app.jar"]
