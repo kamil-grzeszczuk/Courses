@@ -39,6 +39,7 @@ A full-stack application for managing courses, featuring a modern React frontend
 │   ├── package.json        # NPM dependencies and scripts
 │   ├── vite.config.ts      # Vite configuration
 │   └── Dockerfile          # Docker image for frontend
+├── grafana/                # Grafana dashboards and configuration
 ├── docker-compose.yaml     # Orchestration for all services
 └── README.md               # Project documentation
 ```
