@@ -17,12 +17,31 @@ export default function App() {
     return saved ? JSON.parse(saved) : null;
   });
 
-  const handleLogin = (credentials: AuthCredentials) => {
-    localStorage.setItem("auth", JSON.stringify(credentials));
-    setAuth(credentials);
-    // Base64 encode credentials for Basic Auth
-    const encoded = btoa(`${credentials.username}:${credentials.password}`);
-    localStorage.setItem("auth_token", encoded);
+  const handleLogin = async (credentials: AuthCredentials) => {
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(credentials),
+      });
+
+      if (!response.ok) {
+        throw new Error("Login failed");
+      }
+
+      const data = await response.json();
+      localStorage.setItem("auth", JSON.stringify({
+        username: data.username,
+        password: credentials.password // We still need this for the UI/session restoration if we want to keep it simple, though ideally we only store the token
+      }));
+      localStorage.setItem("auth_token", data.token);
+      setAuth({ username: data.username, password: credentials.password });
+    } catch (error) {
+      console.error("Login error:", error);
+      window.location.search = "error=unauthorized";
+    }
   };
 
   const handleLogout = () => {
@@ -32,18 +51,20 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (!auth) {
-      const token = localStorage.getItem("auth_token");
-      if (token) {
-        // This is a bit hacky, but we try to restore session if token exists
-        // In a real app, you'd verify this token with the backend
-        const decoded = atob(token).split(":");
-        if (decoded.length === 2) {
-          setAuth({ username: decoded[0], password: decoded[1] });
-        }
-      }
+    const token = localStorage.getItem("auth_token");
+    if (token) {
+      // In a real app, you'd verify this token with the backend
+      // For now, we just assume if token exists, we are authenticated
+      // We don't have the password anymore, so we just set a dummy one or handle it differently
+      // To keep it simple and compatible with existing AuthCredentials interface:
+      const username = localStorage.getItem("auth") 
+        ? JSON.parse(localStorage.getItem("auth")!).username 
+        : "admin";
+      setAuth({ username, password: "" });
+    } else {
+      setAuth(null);
     }
-  }, [auth]);
+  }, []);
 
   return (
     <BrowserRouter>
