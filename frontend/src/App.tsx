@@ -4,6 +4,7 @@ import AddCourse from "./pages/AddCourse";
 import EditCourse from "./pages/EditCourse";
 import Login from "./pages/Login";
 import { useState, useEffect } from "react";
+import { AppBar, Toolbar, Typography, Button } from "@mui/material";
 
 interface AuthCredentials {
   username: string;
@@ -54,12 +55,16 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
       {auth && (
-        <button 
-          onClick={handleLogout}
-          style={{ position: 'fixed', bottom: '20px', right: '20px', padding: '10px', zIndex: 1000 }}
-        >
-          Logout
-        </button>
+        <AppBar position="static">
+          <Toolbar>
+            <Typography variant="h6" component="div" style={{ flexGrow: 1 }}>
+              Courses Management
+            </Typography>
+            <Button color="inherit" onClick={handleLogout}>
+              Logout
+            </Button>
+          </Toolbar>
+        </AppBar>
       )}
     </BrowserRouter>
   );
